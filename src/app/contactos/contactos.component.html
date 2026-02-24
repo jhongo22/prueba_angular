@@ -1,0 +1,76 @@
+<p-toast></p-toast>
+
+<p-card header="Gestión de Contactos">
+    <p-toolbar styleClass="mb-4 gap-2">
+        <ng-template pTemplate="left">
+            <button pButton pRipple label="Nuevo" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
+            <button pButton pRipple label="Eliminar" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedContactos()" [disabled]="!selectedContactos || !selectedContactos.length"></button>
+            <a routerLink="/entidades" pButton pRipple label="Ver Entidades" icon="pi pi-briefcase" class="p-button-info ml-2"></a>
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <span>Total de contactos: {{ total() }}</span>
+        </ng-template>
+    </p-toolbar>
+
+    <p-table
+        #dt
+        [value]="contactosService.contactos()"
+        [rows]="10"
+        [paginator]="true"
+        [globalFilterFields]="['nombre', 'identificacion', 'email', 'entidad.nombre']"
+        [tableStyle]="{ 'min-width': '75rem' }"
+        [(selection)]="selectedContactos"
+        [rowHover]="true"
+        dataKey="id"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} contactos"
+        [showCurrentPageReport]="true"
+        [loading]="contactosService.loading()"
+    >
+        <ng-template pTemplate="caption">
+            <div class="flex align-items-center justify-content-between">
+                <h5 class="m-0">Lista de Contactos</h5>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+            <tr>
+                <th style="width: 4rem">
+                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                </th>
+                <th pSortableColumn="nombre" style="min-width:15rem">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
+                <th pSortableColumn="identificacion">Identificación <p-sortIcon field="identificacion"></p-sortIcon></th>
+                <th pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+                <th pSortableColumn="entidad.nombre">Entidad <p-sortIcon field="entidad.nombre"></p-sortIcon></th>
+                <th>Teléfono</th>
+                <th>Acciones</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-contacto>
+            <tr>
+                <td>
+                    <p-tableCheckbox [value]="contacto"></p-tableCheckbox>
+                </td>
+                <td>{{ contacto.nombre }}</td>
+                <td>{{ contacto.identificacion }}</td>
+                <td>{{ contacto.email }}</td>
+                <td>{{ contacto.entidad?.nombre }}</td>
+                <td>{{ contacto.telefono }}</td>
+                <td>
+                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editContacto(contacto)"></button>
+                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning" (click)="deleteContacto(contacto)"></button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="summary">
+            <div class="flex align-items-center justify-content-between">Hay un total de {{ total() }} contactos.</div>
+        </ng-template>
+    </p-table>
+</p-card>
+
+<app-contacto-dialog 
+    [(visible)]="contactoDialog" 
+    [contacto]="contacto" 
+    (onSave)="saveContacto($event)">
+</app-contacto-dialog>
+
+<p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
